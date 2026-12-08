@@ -1,35 +1,14 @@
-import os
 import numpy as np
-import tensorflow as tf
-import random
-from unittest.mock import MagicMock
+import torch
+from torch import nn
+
 
 def _print_success_message():
     print('Tests Passed')
 
 
-def test_folder_path(cifar10_dataset_folder_path):
-    assert cifar10_dataset_folder_path is not None,\
-        'Cifar-10 data folder not set.'
-    assert cifar10_dataset_folder_path[-1] != '/',\
-        'The "/" shouldn\'t be added to the end of the path.'
-    assert os.path.exists(cifar10_dataset_folder_path),\
-        'Path not found.'
-    assert os.path.isdir(cifar10_dataset_folder_path),\
-        '{} is not a folder.'.format(os.path.basename(cifar10_dataset_folder_path))
-
-    train_files = [cifar10_dataset_folder_path + '/data_batch_' + str(batch_id) for batch_id in range(1, 6)]
-    other_files = [cifar10_dataset_folder_path + '/batches.meta', cifar10_dataset_folder_path + '/test_batch']
-    missing_files = [path for path in train_files + other_files if not os.path.exists(path)]
-
-    assert not missing_files,\
-        'Missing files in directory: {}'.format(missing_files)
-
-    print('All files found!')
-
-
 def test_normalize(normalize):
-    test_shape = (np.random.choice(range(1000)), 32, 32, 3)
+    test_shape = (np.random.choice(range(1, 1000)), 32, 32, 3)
     test_numbers = np.random.choice(range(256), test_shape)
     normalize_out = normalize(test_numbers)
 
@@ -46,7 +25,7 @@ def test_normalize(normalize):
 
 
 def test_one_hot_encode(one_hot_encode):
-    test_shape = np.random.choice(range(1000))
+    test_shape = np.random.choice(range(1, 1000))
     test_numbers = np.random.choice(range(10), test_shape)
     one_hot_out = one_hot_encode(test_numbers)
 
@@ -72,136 +51,109 @@ def test_one_hot_encode(one_hot_encode):
         'Make sure you save the map of labels to encodings outside of the function.'.format(enc_labels, new_enc_labels)
 
     for one_hot in new_enc_labels:
-        assert (one_hot==1).sum() == 1,\
+        assert (one_hot == 1).sum() == 1,\
             'Each one-hot-encoded value should include the number 1 exactly once.\n' \
             'Found {}\n'.format(one_hot)
-        assert (one_hot==0).sum() == len(one_hot)-1,\
+        assert (one_hot == 0).sum() == len(one_hot) - 1,\
             'Each one-hot-encoded value should include zeros in all but one position.\n' \
             'Found {}\n'.format(one_hot)
-
 
     _print_success_message()
 
 
-def test_nn_image_inputs(neural_net_image_input):
-    image_shape = (32, 32, 3)
-    nn_inputs_out_x = neural_net_image_input(image_shape)
-
-    assert nn_inputs_out_x.get_shape().as_list() == [None, image_shape[0], image_shape[1], image_shape[2]],\
-        'Incorrect Image Shape.  Found {} shape'.format(nn_inputs_out_x.get_shape().as_list())
-
-    assert nn_inputs_out_x.op.type == 'Placeholder',\
-        'Incorrect Image Type.  Found {} type'.format(nn_inputs_out_x.op.type)
-
-    assert nn_inputs_out_x.name == 'x:0', \
-        'Incorrect Name.  Found {}'.format(nn_inputs_out_x.name)
-
-    print('Image Input Tests Passed.')
-
-
-def test_nn_label_inputs(neural_net_label_input):
-    n_classes = 10
-    nn_inputs_out_y = neural_net_label_input(n_classes)
-
-    assert nn_inputs_out_y.get_shape().as_list() == [None, n_classes],\
-        'Incorrect Label Shape.  Found {} shape'.format(nn_inputs_out_y.get_shape().as_list())
-
-    assert nn_inputs_out_y.op.type == 'Placeholder',\
-        'Incorrect Label Type.  Found {} type'.format(nn_inputs_out_y.op.type)
-
-    assert nn_inputs_out_y.name == 'y:0', \
-        'Incorrect Name.  Found {}'.format(nn_inputs_out_y.name)
-
-    print('Label Input Tests Passed.')
-
-
-def test_nn_keep_prob_inputs(neural_net_keep_prob_input):
-    nn_inputs_out_k = neural_net_keep_prob_input()
-
-    assert nn_inputs_out_k.get_shape().ndims is None,\
-        'Too many dimensions found for keep prob.  Found {} dimensions.  It should be a scalar (0-Dimension Tensor).'.format(nn_inputs_out_k.get_shape().ndims)
-
-    assert nn_inputs_out_k.op.type == 'Placeholder',\
-        'Incorrect keep prob Type.  Found {} type'.format(nn_inputs_out_k.op.type)
-
-    assert nn_inputs_out_k.name == 'keep_prob:0', \
-        'Incorrect Name.  Found {}'.format(nn_inputs_out_k.name)
-
-    print('Keep Prob Tests Passed.')
-
-
 def test_con_pool(conv2d_maxpool):
-    test_x = tf.placeholder(tf.float32, [None, 32, 32, 5])
-    test_num_outputs = 10
-    test_con_k = (2, 2)
-    test_con_s = (4, 4)
-    test_pool_k = (2, 2)
-    test_pool_s = (2, 2)
+    # Inputs are channels first: (batch, channels, height, width)
+    test_x = torch.rand(3, 5, 32, 32)
+    layer = conv2d_maxpool(5, 10, (2, 2), (4, 4), (2, 2), (2, 2))
 
-    conv2d_maxpool_out = conv2d_maxpool(test_x, test_num_outputs, test_con_k, test_con_s, test_pool_k, test_pool_s)
+    assert isinstance(layer, nn.Module),\
+        'conv2d_maxpool should return an nn.Module (for example an nn.Sequential)'
 
-    assert conv2d_maxpool_out.get_shape().as_list() == [None, 4, 4, 10],\
-        'Incorrect Shape.  Found {} shape'.format(conv2d_maxpool_out.get_shape().as_list())
+    out = layer(test_x)
+
+    assert tuple(out.shape) == (3, 10, 4, 4),\
+        'Incorrect Shape.  Found {} shape'.format(tuple(out.shape))
+
+    assert sum(p.numel() for p in layer.parameters()) > 0,\
+        'The layer has no weights. Did you add a convolution?'
 
     _print_success_message()
 
 
 def test_flatten(flatten):
-    test_x = tf.placeholder(tf.float32, [None, 10, 30, 6])
+    test_x = torch.rand(7, 6, 10, 30)
     flat_out = flatten(test_x)
 
-    assert flat_out.get_shape().as_list() == [None, 10*30*6],\
-        'Incorrect Shape.  Found {} shape'.format(flat_out.get_shape().as_list())
+    assert tuple(flat_out.shape) == (7, 10 * 30 * 6),\
+        'Incorrect Shape.  Found {} shape'.format(tuple(flat_out.shape))
 
     _print_success_message()
 
 
 def test_fully_conn(fully_conn):
-    test_x = tf.placeholder(tf.float32, [None, 128])
-    test_num_outputs = 40
+    test_x = torch.rand(7, 128)
+    layer = fully_conn(128, 40)
 
-    fc_out = fully_conn(test_x, test_num_outputs)
+    assert isinstance(layer, nn.Module),\
+        'fully_conn should return an nn.Module (for example an nn.Sequential)'
 
-    assert fc_out.get_shape().as_list() == [None, 40],\
-        'Incorrect Shape.  Found {} shape'.format(fc_out.get_shape().as_list())
+    out = layer(test_x)
+
+    assert tuple(out.shape) == (7, 40),\
+        'Incorrect Shape.  Found {} shape'.format(tuple(out.shape))
 
     _print_success_message()
 
 
 def test_output(output):
-    test_x = tf.placeholder(tf.float32, [None, 128])
-    test_num_outputs = 40
+    test_x = torch.rand(7, 128)
+    layer = output(128, 40)
 
-    output_out = output(test_x, test_num_outputs)
+    assert isinstance(layer, nn.Module),\
+        'output should return an nn.Module (for example an nn.Linear)'
 
-    assert output_out.get_shape().as_list() == [None, 40],\
-        'Incorrect Shape.  Found {} shape'.format(output_out.get_shape().as_list())
+    out = layer(test_x)
+
+    assert tuple(out.shape) == (7, 40),\
+        'Incorrect Shape.  Found {} shape'.format(tuple(out.shape))
 
     _print_success_message()
 
 
-def test_conv_net(conv_net):
-    test_x = tf.placeholder(tf.float32, [None, 32, 32, 3])
-    test_k = tf.placeholder(tf.float32)
+def test_conv_net(ConvNet):
+    net = ConvNet(dropout_probability=0.5)
 
-    logits_out = conv_net(test_x, test_k)
+    assert isinstance(net, nn.Module),\
+        'ConvNet should be a subclass of nn.Module'
 
-    assert logits_out.get_shape().as_list() == [None, 10],\
-        'Incorrect Model Output.  Found {}'.format(logits_out.get_shape().as_list())
+    assert any(isinstance(m, nn.Dropout) for m in net.modules()),\
+        'The model has no dropout layer. Add nn.Dropout(dropout_probability) to one or more layers.'
+
+    assert any(isinstance(m, nn.Conv2d) for m in net.modules()),\
+        'The model has no convolutional layer.'
+
+    logits_out = net(torch.rand(4, 3, 32, 32))
+
+    assert tuple(logits_out.shape) == (4, 10),\
+        'Incorrect Model Output.  Found {}'.format(tuple(logits_out.shape))
 
     print('Neural Network Built!')
 
 
 def test_train_nn(train_neural_network):
-    mock_session = tf.Session()
-    test_x = np.random.rand(128, 32, 32, 3)
-    test_y = np.random.rand(128, 10)
-    test_k = np.random.rand(1)
-    test_optimizer = tf.train.AdamOptimizer()
+    model = nn.Sequential(nn.Flatten(), nn.Dropout(0.5), nn.Linear(3 * 32 * 32, 10))
+    test_x = torch.rand(128, 3, 32, 32)
+    test_y = torch.eye(10)[torch.randint(0, 10, (128,))]
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    loss_fn = nn.CrossEntropyLoss()
 
-    mock_session.run = MagicMock()
-    train_neural_network(mock_session, test_optimizer, test_k, test_x, test_y)
+    before = [p.detach().clone() for p in model.parameters()]
+    train_neural_network(model, optimizer, loss_fn, test_x, test_y)
 
-    assert mock_session.run.called, 'Session not used'
+    assert any(not torch.equal(b, p) for b, p in zip(before, model.parameters())),\
+        'The weights did not change. Compute the loss, call backward() and take an optimizer step.'
+
+    assert model.training,\
+        'Dropout is only active in training mode: call model.train() inside train_neural_network.'
 
     _print_success_message()

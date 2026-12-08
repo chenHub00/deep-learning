@@ -26,4 +26,5 @@ intro-to-pytorch/data/
 intro-to-pytorch/*.zip
 batch-norm/data/
 autoencoder/data/
+image-classification/data/
 weight-initialization/data/
