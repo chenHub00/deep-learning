@@ -46,6 +46,8 @@ PAIRED = [
     ("intro-to-pytorch", "Sentiment_Analysis_PyTorch", "Sentiment_Analysis_PyTorch_Solution"),
     ("intro-to-pytorch", "NotMNIST_Lab_PyTorch", "NotMNIST_Lab_PyTorch_Solution"),
     ("batch-norm", "Batch_Normalization_Exercises", "Batch_Normalization_Solutions"),
+    ("autoencoder", "Simple_Autoencoder", "Simple_Autoencoder_Solution"),
+    ("autoencoder", "Convolutional_Autoencoder", "Convolutional_Autoencoder_Solution"),
 ]
 
 

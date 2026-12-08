@@ -25,4 +25,5 @@ runs/
 intro-to-pytorch/data/
 intro-to-pytorch/*.zip
 batch-norm/data/
+autoencoder/data/
 weight-initialization/data/

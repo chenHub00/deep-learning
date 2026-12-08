@@ -7,3 +7,5 @@ intro-to-pytorch/NotMNIST_Lab_PyTorch_Solution.ipynb
 weight-initialization/weight_initialization.ipynb
 batch-norm/Batch_Normalization_Lesson.ipynb
 batch-norm/Batch_Normalization_Solutions.ipynb
+autoencoder/Simple_Autoencoder_Solution.ipynb
+autoencoder/Convolutional_Autoencoder_Solution.ipynb
