@@ -11,3 +11,4 @@ autoencoder/Simple_Autoencoder_Solution.ipynb
 autoencoder/Convolutional_Autoencoder_Solution.ipynb
 image-classification/dlnd_image_classification_solution.ipynb
 transfer-learning/Transfer_Learning_Solution.ipynb
+semi-supervised/semi-supervised_learning_2_solution.ipynb

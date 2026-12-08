@@ -28,3 +28,6 @@ batch-norm/data/
 autoencoder/data/
 image-classification/data/
 weight-initialization/data/
+semi-supervised/data/
+semi-supervised/images/
+transfer-learning/data/

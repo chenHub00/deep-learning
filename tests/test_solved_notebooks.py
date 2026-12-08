@@ -48,6 +48,7 @@ PAIRED = [
     ("batch-norm", "Batch_Normalization_Exercises", "Batch_Normalization_Solutions"),
     ("image-classification", "dlnd_image_classification", "dlnd_image_classification_solution"),
     ("transfer-learning", "Transfer_Learning", "Transfer_Learning_Solution"),
+    ("semi-supervised", "semi-supervised_learning_2", "semi-supervised_learning_2_solution"),
     ("autoencoder", "Simple_Autoencoder", "Simple_Autoencoder_Solution"),
     ("autoencoder", "Convolutional_Autoencoder", "Convolutional_Autoencoder_Solution"),
 ]
