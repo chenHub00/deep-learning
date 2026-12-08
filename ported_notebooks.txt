@@ -10,3 +10,4 @@ batch-norm/Batch_Normalization_Solutions.ipynb
 autoencoder/Simple_Autoencoder_Solution.ipynb
 autoencoder/Convolutional_Autoencoder_Solution.ipynb
 image-classification/dlnd_image_classification_solution.ipynb
+transfer-learning/Transfer_Learning_Solution.ipynb

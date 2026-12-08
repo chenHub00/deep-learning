@@ -47,6 +47,7 @@ PAIRED = [
     ("intro-to-pytorch", "NotMNIST_Lab_PyTorch", "NotMNIST_Lab_PyTorch_Solution"),
     ("batch-norm", "Batch_Normalization_Exercises", "Batch_Normalization_Solutions"),
     ("image-classification", "dlnd_image_classification", "dlnd_image_classification_solution"),
+    ("transfer-learning", "Transfer_Learning", "Transfer_Learning_Solution"),
     ("autoencoder", "Simple_Autoencoder", "Simple_Autoencoder_Solution"),
     ("autoencoder", "Convolutional_Autoencoder", "Convolutional_Autoencoder_Solution"),
 ]
